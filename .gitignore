@@ -6,3 +6,4 @@ experiments/*
 *.sbatch
 *.npy
 data/*
+.idea
