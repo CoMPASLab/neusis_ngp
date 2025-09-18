@@ -37,3 +37,34 @@ def select_coordinates(coords_all, target, N_rand, select_valid_px):
         select_inds = torch.randperm(coords_all.shape[0])[:N_rand]
         coords = coords_all[select_inds]
     return coords
+
+from scipy.spatial.transform import Rotation as R
+
+def euler_to_se3(x, y, z, roll, pitch, yaw):
+    """
+    Converts XYZ coordinates and roll, pitch, yaw (r, p, y) angles to an SE(3) pose matrix.
+
+    Args:
+        x (float): x-coordinate.
+        y (float): y-coordinate.
+        z (float): z-coordinate.
+        roll (float): Roll angle in radians.
+        pitch (float): Pitch angle in radians.
+        yaw (float): Yaw angle in radians.
+
+    Returns:
+        numpy.ndarray: 4x4 SE(3) pose matrix.
+    """
+    # Create rotation matrix from Euler angles
+    rotation = R.from_euler('zyx', [yaw, pitch, roll]) #note the order zyx
+    rotation_matrix = rotation.as_matrix()
+
+    # Create translation vector
+    translation = np.array([x, y, z])
+
+    # Create SE(3) matrix
+    se3_matrix = np.eye(4)
+    se3_matrix[:3, :3] = rotation_matrix
+    se3_matrix[:3, 3] = translation
+
+    return se3_matrix
